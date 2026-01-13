@@ -1,0 +1,22 @@
+Algoritmos de Recomendação
+Foram criados 2, um que recomenda músicas de bandas que você conhece, mas que ainda não escutou, e um que recomenda outras bandas, baseadas nas bandas que você segue
+
+1- Recomendar músicas novas de bandas que o usuário já gosta:
+
+MATCH (u:Usuário {name: "COLOQUE O NOME DO USUÁRIO AQUI"})-[:OUVE]->(:Música)-[:AUTORIA_DE]->(b:Banda)
+MATCH (b)<-[:AUTORIA_DE]-(m_rec:Música)
+WHERE NOT (u)-[:OUVE]->(m_rec)
+RETURN DISTINCT m_rec.title AS musica_recomendada,
+       b.name AS banda
+ORDER BY banda;
+
+2- Recomendar bandas novas do mesmo gênero que o usuário gosta:
+
+MATCH (u:Usuário {name: "COLOQUE O NOME DO USUÁRIO AQUI"})-[:OUVE]->(:Música)-[:AUTORIA_DE]->(b:Banda)
+MATCH (b)-[:DO_GENERO]->(g:Gênero)<-[:DO_GENERO]-(b_rec:Banda)
+WHERE b_rec <> b
+  AND NOT (u)-[:SEGUE]->(b_rec)
+RETURN DISTINCT b_rec.name AS banda_recomendada,
+       g.name AS genero
+ORDER BY genero;
+
